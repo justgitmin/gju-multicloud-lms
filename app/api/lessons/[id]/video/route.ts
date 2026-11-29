@@ -3,14 +3,18 @@ import {stat} from 'node:fs/promises';
 import path from 'node:path';
 import {Readable} from 'node:stream';
 import {lessonAccess} from '../../../../../lib/learning';
+import {currentUser} from '../../../../../lib/auth';
+import {db} from '../../../../../lib/db';
 import {S3Client,GetObjectCommand} from '@aws-sdk/client-s3';
 import {validMediaKey,captionKey} from '../../../../../lib/media-config.mjs';
 import {parseRange} from '../../../../../lib/progress.mjs';
 export const runtime='nodejs';
 export async function GET(request:Request,{params}:{params:Promise<{id:string}>}){
- const access=await lessonAccess((await params).id);
- if(!access)return new Response('Forbidden',{status:403});
- const key=access.lesson.videoKey;
+ const {id}=await params;
+ const preview=new URL(request.url).searchParams.get('preview')==='1';
+ let key:string|null|undefined;
+ if(preview){const user=await currentUser();if(user?.role!=='ADMIN')return new Response('Forbidden',{status:403});key=(await db.lesson.findUnique({where:{id},select:{videoKey:true}}))?.videoKey;}
+ else{const access=await lessonAccess(id);if(!access)return new Response('Forbidden',{status:403});key=access.lesson.videoKey;}
  // Only flat, explicitly registered MP4 filenames may be read. Media never lives in public/.
  const backend=process.env.MEDIA_BACKEND??'local';
  if(!key||!validMediaKey(key,backend))return new Response('Video unavailable',{status:404});

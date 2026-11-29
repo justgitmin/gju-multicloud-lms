@@ -62,6 +62,14 @@ try{
  response=await fetch(base+'/api/lessons/nhn-01/video');check(response.status===403,'Anonymous video access denied');
  response=await fetch(base+'/api/lessons/nhn-01/video',{headers:{cookie:studentCookie,range:'bytes=0-9'}});check(response.status===206&&(await response.arrayBuffer()).byteLength===10,'Approved video transport supports byte ranges');
  response=await fetch(base+'/api/lessons/nhn-02/video',{headers:{cookie:studentCookie}});check(response.status===403,'Later lesson remains locked');
+ await prisma.lesson.update({where:{id:'nhn-02'},data:{videoKey:'transport-fixture.mp4',durationSeconds:10}});
+ const beforePreview={progress:await prisma.progress.count(),playback:await prisma.playback.count()};
+ response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie},redirect:'manual'});check(response.ok&&(await response.text()).includes('관리자 미리보기'),'Admin previews locked lesson without enrollment');
+ response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:adminCookie,range:'bytes=0-9'}});check(response.status===206&&(await response.arrayBuffer()).byteLength===10,'Admin preview streams registered video');
+ response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:studentCookie}});check(response.status===403,'Student cannot bypass gate with preview flag');
+ response=await fetch(base+'/api/lessons/nhn-02/video?preview=1');check(response.status===403,'Anonymous preview denied');
+ response=await fetch(base+'/api/lessons/nhn-02/playback',{method:'POST',headers:{cookie:adminCookie,origin:base,'Content-Type':'application/json'},body:JSON.stringify({action:'start'})});check(response.status===403,'Unenrolled admin cannot create playback via preview');
+ check(await prisma.progress.count()===beforePreview.progress&&await prisma.playback.count()===beforePreview.playback,'Preview creates no progress or playback records');
  async function playback(payload){return fetch(base+'/api/lessons/nhn-01/playback',{method:'POST',headers:{cookie:studentCookie,origin:base,'Content-Type':'application/json'},body:JSON.stringify(payload)});}
  response=await playback({action:'start'});const first=await response.json();check(response.ok&&first.resume===0,'Playback session starts with server state');
  response=await playback({action:'heartbeat',sessionId:first.sessionId,position:9.5});check(response.status===409,'Unseen forward jump is rejected by server');
@@ -82,6 +90,16 @@ try{
  response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:studentCookie}});html=await response.text();check(!html.includes('name="quizId" value="aws-quiz"'),'AWS quiz remains locked');
  response=await fetch(base+'/api/admin/results',{headers:{cookie:studentCookie}});check(response.status===403,'Student cannot export report');
  response=await fetch(base+'/api/admin/results',{headers:{cookie:adminCookie}});check(response.ok&&(await response.text()).includes('테스트 학생'),'Admin CSV report contains enrollment');
+ const digitalLab=await prisma.lab.create({data:{id:'dt-filter-test',courseId:'gju-digital-twin-2026',title:'DT ONLY SUBMISSION',instructions:'test',position:1}});
+ await prisma.submission.create({data:{enrollmentId:digitalEnrollments[0].id,labId:digitalLab.id,content:'DT_ONLY_REVIEW_CONTENT'}});
+ response=await fetch(base+'/admin/learning?course=gju-multicloud-2026',{headers:{cookie:adminCookie}});let filtered=await response.text();check(response.ok&&filtered.includes('테스트 학생')&&!filtered.includes('디지털트윈 신규 학생')&&!filtered.includes('DT_ONLY_REVIEW_CONTENT'),'Multicloud filter excludes digital twin student and review');
+ response=await fetch(base+'/admin/learning?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});filtered=await response.text();check(response.ok&&filtered.includes('디지털트윈 신규 학생')&&filtered.includes('DT_ONLY_REVIEW_CONTENT')&&!filtered.includes('테스트 학생'),'Digital twin filter includes only selected student and review');
+ response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});filtered=await response.text();check(response.ok&&filtered.includes('디지털트윈 신규 학생')&&!filtered.includes('테스트 학생'),'Course CSV contains only approved selected enrollment');
+ await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'REJECTED'}});
+ response=await fetch(base+'/admin/learning?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});filtered=await response.text();check(response.ok&&!filtered.includes('DT_ONLY_REVIEW_CONTENT')&&!filtered.includes('디지털트윈 신규 학생')&&await prisma.submission.count({where:{labId:digitalLab.id}})===1,'Revoked enrollment hidden while submission retained');
+ response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});check(response.ok&&!(await response.text()).includes('디지털트윈 신규 학생'),'Revoked enrollment excluded from CSV');
+ await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'APPROVED'}});
+ response=await fetch(base+'/api/admin/results?course=not-a-course',{headers:{cookie:adminCookie}});check(response.status===404,'Invalid course filter fails closed');
  response=await fetch(base+'/api/lessons/nhn-01/playback',{method:'POST',headers:{cookie:studentCookie,origin:'https://other.invalid','Content-Type':'application/json'},body:JSON.stringify({action:'start'})});check(response.status===403,'Cross-origin playback mutation rejected');
  response=await action('/',{},studentCookie);check(response.status===303,'Home logout submits session action');
  response=await fetch(base+'/',{headers:{cookie:studentCookie}});home=await response.text();check(home.includes('로그인 →')&&!home.includes('로그아웃'),'Revoked session returns home to guest state');

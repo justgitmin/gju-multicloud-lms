@@ -14,9 +14,9 @@ export default async function Course({params,searchParams}:{params:Promise<{id:s
  return <><PortalHeader active="classroom"/><main id="portal-content" className="portal-main">
  <section className="classhero"><h1>{course.title}</h1><p>관리자 과정 미리보기 · {course.published?'공개 과정':'비공개 과정'}</p></section>
  {course.id==='gju-digital-twin-2026'&&<DigitalTwinLessons/>}
- <h2>학습 영상</h2>{course.lessons.map(lesson=><p key={lesson.id}>{lesson.title}</p>)}
+ <h2>학습 영상 · 관리자 미리보기</h2><p>이전 차시를 완료하지 않아도 영상 재생과 탐색이 가능합니다. 실제 학습 진도는 변경되지 않습니다.</p>{course.lessons.map(lesson=><p key={lesson.id}><Link className="smallbutton" href={'/learn/'+lesson.id}>{lesson.position}. {lesson.title} · 영상 미리보기</Link></p>)}{!course.lessons.length&&<p>등록된 학습 영상이 없습니다.</p>}
  <h2>제출 과제 안내</h2>{course.labs.map(lab=><article className="card" key={lab.id}><h3>{lab.title}</h3><p className="preline">{lab.instructions}</p></article>)}
- <p><Link href="/admin/learning">학생 제출물 검토·다운로드 →</Link></p>
+ <p><Link href={'/admin/learning?course='+encodeURIComponent(course.id)}>학생 제출물 검토·다운로드 →</Link></p>
  <p><Link href="/classroom">전체 과정으로 →</Link></p>
  </main><PortalFooter/></>;
  }
