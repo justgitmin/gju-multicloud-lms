@@ -16,5 +16,5 @@ export default async function Classroom({searchParams}:{searchParams:Promise<{er
  if(submissionCourses.has(course.id))return <article className="card" key={course.id}><h2>{course.title}</h2><Link className="button" href={`/course/${course.id}`}>강의·교안·산출물 →</Link></article>;
  return <Journey key={course.id} course={course} enrollment={application}/>;
  })}
- {!courses.some(course=>user.role==='ADMIN'||course.enrollments[0]?.status==='APPROVED')&&<aside>아직 배정된 과정이 없습니다. 관리자가 수강 명단을 확인한 후 배정합니다.</aside>}</main><PortalFooter/></>;
+ {!courses.some(course=>user.role==='ADMIN'||course.enrollments[0]?.status==='APPROVED')&&<aside>아직 배정된 과정이 없습니다. 회원가입은 완료되었습니다. 관리자가 수강 명단을 확인하고 승인하면 과목이 표시됩니다. 별도 수강신청은 필요하지 않습니다.</aside>}</main><PortalFooter/></>;
 }

@@ -41,6 +41,19 @@ try{
  response=await action('/login',{email:'admin@example.invalid',password:adminPassword});const adminCookie=response.headers.get('set-cookie')?.split(';')[0];check(!!adminCookie,'Admin login succeeds');
  response=await fetch(base+'/login',{headers:{cookie:adminCookie},redirect:'manual'});check(response.status===307&&response.headers.get('location')==='/admin','Authenticated admin skips login form');
  const student=await prisma.user.findUniqueOrThrow({where:{email:'student@example.invalid'}});
+ response=await fetch(base+'/admin',{headers:{cookie:adminCookie},redirect:'manual'});check(response.status===307&&response.headers.get('location')==='/admin/users','Legacy admin route redirects to unified students');
+ response=await fetch(base+'/admin/users?state=waiting',{headers:{cookie:adminCookie}});let roster=await response.text();check(response.ok&&roster.includes('테스트 학생')&&roster.includes('가입 완료 · 승인 대기')&&roster.includes('회원 승인 및 과목 배정'),'Unassigned registered student appears in unified approval queue');
+ await prisma.course.upsert({where:{id:'gju-digital-twin-2026'},create:{id:'gju-digital-twin-2026',title:'디지털트윈 테스트',published:true},update:{published:true}});
+ response=await action('/register',{name:'디지털트윈 신규 학생',studentNumber:'TEST-DT',email:'digital-student@example.invalid',password:studentPassword,consent:'on'});const digitalCookie=response.headers.get('set-cookie')?.split(';')[0];check(!!digitalCookie,'Digital twin student registers without course request');
+ const digital=await prisma.user.findUniqueOrThrow({where:{email:'digital-student@example.invalid'}});
+ response=await fetch(base+'/admin/users?state=waiting',{headers:{cookie:adminCookie}});check((await response.text()).includes('디지털트윈 신규 학생'),'Digital twin student visible before enrollment');
+ response=await action('/admin/users',{userId:digital.id,courseId:'gju-digital-twin-2026',q:''},adminCookie);
+ const digitalEnrollments=await prisma.enrollment.findMany({where:{userId:digital.id}});
+ check(response.status===303&&digitalEnrollments.length===1&&digitalEnrollments[0].courseId==='gju-digital-twin-2026'&&digitalEnrollments[0].status==='APPROVED','One action grants only digital twin course');
+ response=await fetch(base+'/admin/users?state=waiting',{headers:{cookie:adminCookie}});check(!(await response.text()).includes('디지털트윈 신규 학생'),'Approved digital twin student leaves waiting queue');
+ response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:digitalCookie},redirect:'manual'});check(response.status===307,'Digital twin student cannot access unassigned multicloud course');
+ response=await fetch(base+'/classroom',{headers:{cookie:digitalCookie}});const digitalClassroom=await response.text();check(response.ok&&digitalClassroom.includes('/course/gju-digital-twin-2026')&&!digitalClassroom.includes('/course/gju-multicloud-2026'),'Digital twin classroom shows only assigned course');
+
  response=await action('/admin/users',{userId:student.id,courseId:'gju-multicloud-2026',q:''},adminCookie);const application=await prisma.enrollment.findFirstOrThrow({where:{userId:student.id,courseId:'gju-multicloud-2026'}});check(response.status===303&&application.status==='APPROVED','Admin assigns an approved course');
  response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:studentCookie}});let html=await response.text();check(response.ok&&html.includes('실습 제출')&&html.includes('/guide/nhn'),'Approved student sees NHN guide, labs and quizzes');
  response=await fetch(base+'/guide/nhn',{headers:{cookie:studentCookie}});check(response.ok&&(await response.text()).includes('MobaXterm'),'NHN SSH guide renders');
