@@ -18,3 +18,12 @@ test('current version passing attempt and approved labs complete journey',()=>{
 test('empty content never reports completion or unlocks quizzes',()=>{
  const j=learningJourney({lessons:[],labs:[],quizzes:[]},enrollment);assert.equal(j.percent,0);assert.equal(j.complete,false);assert.equal(j.quizUnlocked,false);
 });
+
+test('exception approval requires current attempt and completed lessons and labs; revoke and stale versions never pass',()=>{
+ const e={...enrollment,progress:course.lessons.map(l=>({lessonId:l.id,version:l.version,completedAt:new Date()})),submissions:[{labId:'lab',status:'APPROVED'}],attempts:[{quizId:'quiz',version:2,score:60}],quizDecisions:[{id:1,quizId:'quiz',version:2,action:'APPROVE'}]};
+ assert.equal(learningJourney(course,e).complete,true);
+ assert.equal(learningJourney(course,{...e,submissions:[]}).counts.passedQuizzes,0);
+ assert.equal(learningJourney(course,{...e,attempts:[]}).complete,false);
+ assert.equal(learningJourney(course,{...e,quizDecisions:[...e.quizDecisions,{id:2,quizId:'quiz',version:2,action:'REVOKE'}]}).complete,false);
+ assert.equal(learningJourney(course,{...e,quizDecisions:[{id:1,quizId:'quiz',version:1,action:'APPROVE'}]}).complete,false);
+});

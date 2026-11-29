@@ -47,6 +47,7 @@ model Enrollment {
  progress Progress[]
  submissions Submission[]
  attempts QuizAttempt[]
+ quizDecisions QuizDecision[]
  labAccess LabAccess?
  @@unique([userId,courseId])
 }
@@ -143,6 +144,7 @@ model Quiz {
  version Int @default(1)
  course Course @relation(fields:[courseId],references:[id])
  attempts QuizAttempt[]
+ decisions QuizDecision[]
 }
 model QuizAttempt {
  id String @id @default(cuid())
@@ -201,4 +203,25 @@ model SubmissionFile {
  name String
  data Bytes
  submission Submission @relation(fields:[submissionId],references:[id],onDelete:Cascade)
+}
+
+enum QuizDecisionAction {
+ APPROVE
+ REVOKE
+}
+model QuizDecision {
+ id Int @id @default(autoincrement())
+ enrollmentId String
+ quizId String
+ version Int
+ action QuizDecisionAction
+ reason String
+ actorId String
+ actorName String
+ scoreAtDecision Int
+ attemptsAtDecision Int
+ createdAt DateTime @default(now())
+ enrollment Enrollment @relation(fields:[enrollmentId],references:[id],onDelete:Restrict)
+ quiz Quiz @relation(fields:[quizId],references:[id],onDelete:Restrict)
+ @@index([enrollmentId,quizId,version,id])
 }

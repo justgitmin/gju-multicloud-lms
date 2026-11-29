@@ -100,6 +100,20 @@ try{
  response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});check(response.ok&&!(await response.text()).includes('디지털트윈 신규 학생'),'Revoked enrollment excluded from CSV');
  await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'APPROVED'}});
  response=await fetch(base+'/api/admin/results?course=not-a-course',{headers:{cookie:adminCookie}});check(response.status===404,'Invalid course filter fails closed');
+ const aws=await prisma.quiz.findUniqueOrThrow({where:{id:'aws-quiz'}});
+ const awsAttempt=await prisma.quizAttempt.create({data:{enrollmentId:approved.id,quizId:aws.id,version:aws.version,score:60,answers:[0,1,0,0,0]}});
+ const approvalPath='/admin/learning?course=gju-multicloud-2026';
+ response=await fetch(base+approvalPath,{headers:{cookie:adminCookie}});check(!(await response.text()).includes('name="decision" value="APPROVE"'),'Incomplete student has no exception approval form');
+ for(const lesson of allLessons)await prisma.progress.upsert({where:{enrollmentId_lessonId_version:{enrollmentId:approved.id,lessonId:lesson.id,version:lesson.version}},create:{enrollmentId:approved.id,lessonId:lesson.id,version:lesson.version,completedAt:new Date()},update:{completedAt:new Date()}});
+ for(const lab of await prisma.lab.findMany({where:{courseId:'gju-multicloud-2026'}}))await prisma.submission.upsert({where:{enrollmentId_labId:{enrollmentId:approved.id,labId:lab.id}},create:{enrollmentId:approved.id,labId:lab.id,content:'fixture',status:'APPROVED'},update:{status:'APPROVED'}});
+ const decision={enrollmentId:approved.id,quizId:aws.id,version:String(aws.version),expected:'0',decision:'APPROVE',reason:'학교 기준에 따른 학습 및 실습 종합 평가 승인'};
+ response=await action(approvalPath,decision,adminCookie);check(response.status===303&&await prisma.quizDecision.count()===1,'Admin creates audited exception decision');
+ const event=await prisma.quizDecision.findFirstOrThrow();check(event.scoreAtDecision===60&&(await prisma.quizAttempt.findUniqueOrThrow({where:{id:awsAttempt.id}})).score===60,'Original score preserved');
+ response=await fetch(base+'/api/admin/results?course=gju-multicloud-2026',{headers:{cookie:adminCookie}});check((await response.text()).includes('60점, 관리자 예외 통과'),'CSV distinguishes exception from score');
+ response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:studentCookie}});check((await response.text()).includes('온라인 학습 수료 기준 충족'),'Student course reflects effective pass');
+ response=await action(approvalPath,{...decision,decision:'REVOKE',expected:String(event.id),reason:'관리자 예외 승인 취소 검증을 위한 사유'},adminCookie);check(response.status===303&&await prisma.quizDecision.count()===2,'Revocation retains prior approval event');
+ response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:studentCookie}});check((await response.text()).includes('온라인 학습 진행 중'),'Revocation restores incomplete status');
+
  response=await fetch(base+'/api/lessons/nhn-01/playback',{method:'POST',headers:{cookie:studentCookie,origin:'https://other.invalid','Content-Type':'application/json'},body:JSON.stringify({action:'start'})});check(response.status===403,'Cross-origin playback mutation rejected');
  response=await action('/',{},studentCookie);check(response.status===303,'Home logout submits session action');
  response=await fetch(base+'/',{headers:{cookie:studentCookie}});home=await response.text();check(home.includes('로그인 →')&&!home.includes('로그아웃'),'Revoked session returns home to guest state');
