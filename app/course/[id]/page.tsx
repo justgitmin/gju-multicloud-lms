@@ -1,12 +1,13 @@
 import {fileExtensions,submissionCourses} from '../../../lib/submission-courses';
 import DigitalTwinLessons from '../../components/DigitalTwinLessons';
 import LearningPath from '../../components/LearningPath';
+import AdminVideoPreview from '../../components/AdminVideoPreview';
 import {PortalHeader,PortalFooter} from '../../components/PortalChrome';
 import {quizProgress} from '../../../lib/quiz-progress.mjs';
 import Link from 'next/link';import {redirect} from 'next/navigation';
 import {requireUser} from '../../../lib/auth';import {db} from '../../../lib/db';import {results} from '../../../lib/results';import {submitLab,submitQuiz} from '../../assessment-actions';
 export const dynamic='force-dynamic';
-export default async function Course({params,searchParams}:{params:Promise<{id:string}>,searchParams:Promise<{error?:string,saved?:string,score?:string}>}){
+export default async function Course({params,searchParams}:{params:Promise<{id:string}>,searchParams:Promise<{error?:string,saved?:string,score?:string,track?:string}>}){
  const user=await requireUser();const {id}=await params;const query=await searchParams;
  if(user.role==='ADMIN'){
  const course=await db.course.findUnique({where:{id},include:{labs:{orderBy:{position:'asc'}},lessons:{orderBy:{position:'asc'}}}});
@@ -14,7 +15,7 @@ export default async function Course({params,searchParams}:{params:Promise<{id:s
  return <><PortalHeader active="classroom"/><main id="portal-content" className="portal-main">
  <section className="classhero"><h1>{course.title}</h1><p>관리자 과정 미리보기 · {course.published?'공개 과정':'비공개 과정'}</p></section>
  {course.id==='gju-digital-twin-2026'&&<DigitalTwinLessons/>}
- <h2>학습 영상 · 관리자 미리보기</h2><p>이전 차시를 완료하지 않아도 영상 재생과 탐색이 가능합니다. 실제 학습 진도는 변경되지 않습니다.</p>{course.lessons.map(lesson=><p key={lesson.id}><Link className="smallbutton" href={'/learn/'+lesson.id}>{lesson.position}. {lesson.title} · 영상 미리보기</Link></p>)}{!course.lessons.length&&<p>등록된 학습 영상이 없습니다.</p>}
+ <AdminVideoPreview courseId={course.id} lessons={course.lessons} track={query.track}/>
  <h2>제출 과제 안내</h2>{course.labs.map(lab=><article className="card" key={lab.id}><h3>{lab.title}</h3><p className="preline">{lab.instructions}</p></article>)}
  <p><Link href={'/admin/learning?course='+encodeURIComponent(course.id)}>학생 제출물 검토·다운로드 →</Link></p>
  <p><Link href="/classroom">전체 과정으로 →</Link></p>

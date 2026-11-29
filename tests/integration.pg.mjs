@@ -65,6 +65,10 @@ try{
  await prisma.lesson.update({where:{id:'nhn-02'},data:{videoKey:'transport-fixture.mp4',durationSeconds:10}});
  const beforePreview={progress:await prisma.progress.count(),playback:await prisma.playback.count()};
  response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie},redirect:'manual'});check(response.ok&&(await response.text()).includes('관리자 미리보기'),'Admin previews locked lesson without enrollment');
+ response=await fetch(base+'/course/gju-multicloud-2026?track=nhn',{headers:{cookie:adminCookie}});let trackPage=await response.text();check(response.ok&&trackPage.includes('NHN Cloud 온라인 강의')&&!trackPage.includes('AWS 온라인 강의'),'Admin NHN track renders separately');
+ response=await fetch(base+'/course/gju-multicloud-2026?track=aws',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('AWS 온라인 강의')&&!trackPage.includes('NHN Cloud 온라인 강의'),'Admin AWS track renders separately');
+ response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('NHN Cloud 강의 목록'),'Admin video sidebar identifies active cloud');
+
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:adminCookie,range:'bytes=0-9'}});check(response.status===206&&(await response.arrayBuffer()).byteLength===10,'Admin preview streams registered video');
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:studentCookie}});check(response.status===403,'Student cannot bypass gate with preview flag');
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1');check(response.status===403,'Anonymous preview denied');
