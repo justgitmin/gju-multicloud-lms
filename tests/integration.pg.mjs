@@ -65,8 +65,8 @@ try{
  await prisma.lesson.update({where:{id:'nhn-02'},data:{videoKey:'transport-fixture.mp4',durationSeconds:10}});
  const beforePreview={progress:await prisma.progress.count(),playback:await prisma.playback.count()};
  response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie},redirect:'manual'});check(response.ok&&(await response.text()).includes('관리자 미리보기'),'Admin previews locked lesson without enrollment');
- response=await fetch(base+'/course/gju-multicloud-2026?track=nhn',{headers:{cookie:adminCookie}});let trackPage=await response.text();check(response.ok&&trackPage.includes('NHN Cloud 온라인 강의')&&!trackPage.includes('AWS 온라인 강의'),'Admin NHN track renders separately');
- response=await fetch(base+'/course/gju-multicloud-2026?track=aws',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('AWS 온라인 강의')&&!trackPage.includes('NHN Cloud 온라인 강의'),'Admin AWS track renders separately');
+ response=await fetch(base+'/course/gju-multicloud-2026?track=nhn',{headers:{cookie:adminCookie}});let trackPage=await response.text();check(response.ok&&trackPage.includes('aria-label="NHN Cloud 강의 목록"')&&!trackPage.includes('aria-label="AWS 강의 목록"'),'Admin NHN track renders separately');
+ response=await fetch(base+'/course/gju-multicloud-2026?track=aws',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('aria-label="AWS 강의 목록"')&&!trackPage.includes('aria-label="NHN Cloud 강의 목록"'),'Admin AWS track renders separately');
  response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('NHN Cloud 강의 목록'),'Admin video sidebar identifies active cloud');
 
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:adminCookie,range:'bytes=0-9'}});check(response.status===206&&(await response.arrayBuffer()).byteLength===10,'Admin preview streams registered video');
@@ -120,6 +120,8 @@ try{
  for(const lab of await prisma.lab.findMany({where:{courseId:'gju-multicloud-2026'}}))await prisma.submission.upsert({where:{enrollmentId_labId:{enrollmentId:approved.id,labId:lab.id}},create:{enrollmentId:approved.id,labId:lab.id,content:'fixture',status:'APPROVED'},update:{status:'APPROVED'}});
  const decision={enrollmentId:approved.id,quizId:aws.id,version:String(aws.version),expected:'0',decision:'APPROVE',reason:'학교 기준에 따른 학습 및 실습 종합 평가 승인'};
  response=await action(approvalPath,decision,adminCookie);check(response.status===303&&await prisma.quizDecision.count()===1,'Admin creates audited exception decision');
+ response=await fetch(base+'/admin/attendance?course=gju-multicloud-2026&date=2026-11-13',{headers:{cookie:adminCookie}});attendancePage=await response.text();check(response.ok&&attendancePage.includes('>출석 인정</strong>')&&attendancePage.includes('전체 영상 이수'),'Completed videos provide distinct alternative attendance recognition without login');
+ const nov13=await prisma.$queryRaw`SELECT id FROM "LmsAccessEvidence" WHERE "userId"=${student.id} AND kind='LOGIN' AND "eventAt">='2026-11-13T00:00:00+09:00'::timestamptz AND "eventAt"<'2026-11-14T00:00:00+09:00'::timestamptz`;check(nov13.length===0,'Alternative recognition does not insert historical logins');
  const event=await prisma.quizDecision.findFirstOrThrow();check(event.scoreAtDecision===60&&(await prisma.quizAttempt.findUniqueOrThrow({where:{id:awsAttempt.id}})).score===60,'Original score preserved');
  response=await fetch(base+'/api/admin/results?course=gju-multicloud-2026',{headers:{cookie:adminCookie}});check((await response.text()).includes('60점, 관리자 예외 통과'),'CSV distinguishes exception from score');
  response=await fetch(base+'/course/gju-multicloud-2026',{headers:{cookie:studentCookie}});check((await response.text()).includes('온라인 학습 수료 기준 충족'),'Student course reflects effective pass');
