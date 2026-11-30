@@ -57,5 +57,5 @@ try{
 }finally{
  app?.kill();if(app)await new Promise(resolve=>{app.once('exit',resolve);setTimeout(resolve,1500)});
  if(course){await db.labAccess.deleteMany({where:{enrollment:{courseId:course.id}}});await db.enrollment.deleteMany({where:{courseId:course.id}});await db.course.delete({where:{id:course.id}});}
- await db.labTransferToken.deleteMany({where:{adminId:{in:ids.map(x=>x.id)}}});await db.labAccessAudit.deleteMany({where:{actorId:{in:ids.map(x=>x.id)}}});await db.user.deleteMany({where:{id:{in:ids.map(x=>x.id)}}});await db.$disconnect();
+ await db.labTransferToken.deleteMany({where:{adminId:{in:ids.map(x=>x.id)}}});await db.labAccessAudit.deleteMany({where:{actorId:{in:ids.map(x=>x.id)}}});await db.$executeRaw`DELETE FROM "LmsAccessEvidence" WHERE "userId" = ANY(${ids.map(u=>u.id)}::text[])`;await db.user.deleteMany({where:{id:{in:ids.map(x=>x.id)}}});await db.$disconnect();
 }

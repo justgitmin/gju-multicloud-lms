@@ -104,6 +104,14 @@ try{
  response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});check(response.ok&&!(await response.text()).includes('디지털트윈 신규 학생'),'Revoked enrollment excluded from CSV');
  await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'APPROVED'}});
  response=await fetch(base+'/api/admin/results?course=not-a-course',{headers:{cookie:adminCookie}});check(response.status===404,'Invalid course filter fails closed');
+ // Actual authentication events are recorded independently of video or quiz activity.
+ const loginRows=await prisma.$queryRaw`SELECT kind FROM "LmsAccessEvidence" WHERE "userId"=${student.id} AND kind='LOGIN'`;
+ check(loginRows.length>0,'Session insertion records actual login evidence');
+ await prisma.$executeRaw`INSERT INTO "LmsAccessEvidence" ("userId",kind,"eventAt","evidenceKey") VALUES (${student.id},'LOGIN','2026-11-11T17:00:00+09:00'::timestamptz,'attendance-test-login'),(${digital.id},'LOGIN','2026-11-11T17:05:00+09:00'::timestamptz,'attendance-test-digital')`;
+ response=await fetch(base+'/admin/attendance?course=gju-multicloud-2026&date=2026-11-11',{headers:{cookie:adminCookie}});let attendancePage=await response.text();
+ check(response.ok&&attendancePage.includes('테스트 학생')&&!attendancePage.includes('디지털트윈 신규 학생')&&attendancePage.includes('>출석</strong>')&&attendancePage.includes('17:00:00'),'Attendance filters by course and counts 17:00 actual login');
+ response=await fetch(base+'/admin/attendance?course=gju-multicloud-2026&date=2026-11-11',{headers:{cookie:studentCookie},redirect:'manual'});check(response.status===307,'Student cannot access attendance administration');
+
  const aws=await prisma.quiz.findUniqueOrThrow({where:{id:'aws-quiz'}});
  const awsAttempt=await prisma.quizAttempt.create({data:{enrollmentId:approved.id,quizId:aws.id,version:aws.version,score:60,answers:[0,1,0,0,0]}});
  const approvalPath='/admin/learning?course=gju-multicloud-2026';
