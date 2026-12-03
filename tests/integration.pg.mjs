@@ -7,7 +7,8 @@ let app;const prisma=new PrismaClient({datasources:{db:{url:env.DATABASE_URL}}})
 async function run(args,extra={}){return new Promise((resolve,reject)=>{const c=spawn(process.execPath,args,{cwd:root,env:{...env,...extra},stdio:['ignore','pipe','pipe']});let text='';c.stdout.on('data',d=>text+=d);c.stderr.on('data',d=>text+=d);c.on('exit',code=>code===0?resolve(text):reject(new Error(text.slice(-1500))));});}
 const report=[];function check(condition,label){if(!condition)throw new Error(label);report.push(label);console.log('PASS '+label);}
 try{
- check(await prisma.course.count()===0,'Dedicated test database is empty and reachable');
+ check(await prisma.user.count()===0&&(await prisma.course.findMany()).every(c=>c.id==='gju-cloud-native-2026'),'Dedicated test database is empty except migrated cloud-native course');
+ const artifact=await prisma.lab.findUniqueOrThrow({where:{id:'gju-cloud-native-2026-artifact'},include:{course:true}});check(artifact.course.title==='클라우드네이티브아키텍처(고급)'&&artifact.instructions.includes('PDF 1개'),'Migration publishes cloud-native assignment notice');
  await prisma.$disconnect();
  const adminPassword=randomBytes(18).toString('hex');const studentPassword=randomBytes(18).toString('hex');
  await run(['scripts/setup.mjs'],{ADMIN_EMAIL:'admin@example.invalid',ADMIN_PASSWORD:adminPassword});
@@ -67,7 +68,7 @@ try{
  response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie},redirect:'manual'});check(response.ok&&(await response.text()).includes('관리자 미리보기'),'Admin previews locked lesson without enrollment');
  response=await fetch(base+'/course/gju-multicloud-2026?track=nhn',{headers:{cookie:adminCookie}});let trackPage=await response.text();check(response.ok&&trackPage.includes('aria-label="NHN Cloud 강의 목록"')&&!trackPage.includes('aria-label="AWS 강의 목록"'),'Admin NHN track renders separately');
  response=await fetch(base+'/course/gju-multicloud-2026?track=aws',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('aria-label="AWS 강의 목록"')&&!trackPage.includes('aria-label="NHN Cloud 강의 목록"'),'Admin AWS track renders separately');
- response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.includes('NHN Cloud 강의 목록'),'Admin video sidebar identifies active cloud');
+ response=await fetch(base+'/learn/nhn-02',{headers:{cookie:adminCookie}});trackPage=await response.text();check(response.ok&&trackPage.replace(/<!--[^>]*-->/g,'').includes('NHN Cloud 강의 목록'),'Admin video sidebar identifies active cloud');
 
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:adminCookie,range:'bytes=0-9'}});check(response.status===206&&(await response.arrayBuffer()).byteLength===10,'Admin preview streams registered video');
  response=await fetch(base+'/api/lessons/nhn-02/video?preview=1',{headers:{cookie:studentCookie}});check(response.status===403,'Student cannot bypass gate with preview flag');
@@ -104,6 +105,22 @@ try{
  response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});check(response.ok&&!(await response.text()).includes('디지털트윈 신규 학생'),'Revoked enrollment excluded from CSV');
  await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'APPROVED'}});
  response=await fetch(base+'/api/admin/results?course=not-a-course',{headers:{cookie:adminCookie}});check(response.status===404,'Invalid course filter fails closed');
+ const cloudPath='/course/gju-cloud-native-2026';
+ const cloudLab='gju-cloud-native-2026-artifact';
+ check((await fetch(base+cloudPath,{headers:{cookie:studentCookie},redirect:'manual'})).status===307,'Cloud native course requires approval');
+ await prisma.enrollment.create({data:{userId:digital.id,courseId:'gju-cloud-native-2026',status:'APPROVED'}});
+ let cloudPage=await (await fetch(base+cloudPath,{headers:{cookie:digitalCookie}})).text();
+ check(cloudPage.includes('클라우드네이티브아키텍처(고급)')&&cloudPage.includes('3~5페이지')&&cloudPage.includes('accept=".pdf,application/pdf"')&&cloudPage.includes('추가 설명 (선택)'),'Cloud native student sees notice and PDF-only form');
+ response=await action(cloudPath,{labId:cloudLab,content:'',attachment:new File(['not PDF'],'fake.pdf',{type:'application/pdf'})},digitalCookie);
+ check(response.headers.get('location')?.includes('error='),'Fake PDF rejected');
+ response=await action(cloudPath,{labId:cloudLab,content:'',attachment:new File(['zip'],'report.zip',{type:'application/zip'})},digitalCookie);
+ check(response.headers.get('location')?.includes('error='),'ZIP rejected for cloud native');
+ response=await action(cloudPath,{labId:cloudLab,content:'',attachment:new File(['%PDF-1.4\\n%%EOF'],'클라우드네이티브_인프라실습_TEST_학생.pdf',{type:'application/pdf'})},digitalCookie);
+ const cloudSubmission=await prisma.submission.findFirst({where:{labId:cloudLab,enrollment:{userId:digital.id}},include:{file:true}});
+ check(response.status===303&&cloudSubmission?.file?.name.endsWith('.pdf')&&cloudSubmission.status==='PENDING','PDF upload succeeds without redundant text');
+ response=await fetch(base+'/api/submission-files/'+cloudSubmission.id,{headers:{cookie:adminCookie}});check(response.ok,'Admin can download submitted PDF');
+ response=await fetch(base+'/api/submission-files/'+cloudSubmission.id,{headers:{cookie:studentCookie}});check(response.status===404,'Other student cannot download submitted PDF');
+
  // Actual authentication events are recorded independently of video or quiz activity.
  const loginRows=await prisma.$queryRaw`SELECT kind FROM "LmsAccessEvidence" WHERE "userId"=${student.id} AND kind='LOGIN'`;
  check(loginRows.length>0,'Session insertion records actual login evidence');
