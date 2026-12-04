@@ -1,0 +1,976 @@
+[
+  {
+    "id": "ces-01",
+    "topic": "기초",
+    "question": "IaaS를 사용하는 고객이 일반적으로 직접 관리하는 대상은?",
+    "options": [
+      "게스트 운영체제와 애플리케이션",
+      "데이터센터 전력 설비",
+      "물리 서버 제조 공정",
+      "하이퍼바이저의 물리 호스트"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "IaaS는 가상 인프라를 제공한다. 고객은 게스트 OS와 애플리케이션을 관리하고 제공자는 물리 기반을 관리한다.",
+    "source": "https://kr2-api-object-storage.nhncloudservice.com/v1/AUTH_cf5a0f8add884a61a2f047ff8c16c4bb/educenter/"
+  },
+  {
+    "id": "ces-02",
+    "topic": "기초",
+    "question": "PaaS가 IaaS보다 개발자의 운영 부담을 줄이는 대표적인 방식은?",
+    "options": [
+      "애플리케이션 실행 환경과 플랫폼을 제공",
+      "완성된 업무 소프트웨어만 제공",
+      "물리 서버의 소유권 이전",
+      "고객이 직접 데이터센터를 운영"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "PaaS는 실행 플랫폼을 제공해 고객이 애플리케이션 개발과 배포에 집중하도록 지원한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/overview/"
+  },
+  {
+    "id": "ces-03",
+    "topic": "기초",
+    "question": "SaaS에 가장 가까운 사용 사례는?",
+    "options": [
+      "브라우저로 완성된 업무용 소프트웨어 사용",
+      "가상 머신에 운영체제 설치",
+      "서브넷 라우팅 구성",
+      "블록 볼륨에 파일 시스템 생성"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SaaS는 완성된 소프트웨어를 서비스로 이용하는 형태다.",
+    "source": "https://kr2-api-object-storage.nhncloudservice.com/v1/AUTH_cf5a0f8add884a61a2f047ff8c16c4bb/educenter/"
+  },
+  {
+    "id": "ces-04",
+    "topic": "기초",
+    "question": "클라우드 탄력성의 의미는?",
+    "options": [
+      "수요에 따라 자원을 늘리거나 줄일 수 있음",
+      "고정된 서버만 사용할 수 있음",
+      "백업 없이 장애를 방지함",
+      "모든 리소스가 항상 무료임"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "탄력성은 수요 변화에 맞춰 컴퓨팅 등의 자원을 유연하게 증감하는 특성이다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Auto%20Scale/ko/overview/"
+  },
+  {
+    "id": "ces-05",
+    "topic": "기초",
+    "question": "IaaS 책임 공유 모델에서 CSP의 일반적인 책임은?",
+    "options": [
+      "데이터센터 물리 보안",
+      "고객 애플리케이션 코드",
+      "고객 OS의 사용자 권한",
+      "고객이 입력한 DB 데이터"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CSP는 물리 시설과 기반 인프라를 보호한다. 고객은 자신의 워크로드와 권한을 관리한다.",
+    "source": "https://kr2-api-object-storage.nhncloudservice.com/v1/AUTH_cf5a0f8add884a61a2f047ff8c16c4bb/educenter/"
+  },
+  {
+    "id": "ces-06",
+    "topic": "기초",
+    "question": "가용성을 높이기 위한 설계 두 가지를 고르세요.",
+    "options": [
+      "지원되는 서로 다른 가용성 영역에 서버 분산",
+      "장애 시 대체 가능한 백엔드 마련",
+      "모든 구성 요소를 단일 서버에 집중",
+      "백업을 원본과 동일 디스크에만 보관"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "장애 영역 분리와 대체 구성은 단일 장애점의 영향을 줄인다. 단일 서버와 동일 디스크 백업은 장애 범위를 줄이지 못한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/region-guide/"
+  },
+  {
+    "id": "ces-07",
+    "topic": "기초",
+    "question": "수직 확장(Scale-up)에 해당하는 작업은?",
+    "options": [
+      "기존 서버의 CPU와 메모리 사양 증대",
+      "동일 역할 서버 수 증가",
+      "객체 파일을 여러 컨테이너로 복제",
+      "서브넷 주소 범위 분리"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Scale-up은 개별 자원의 성능을 높이는 방식이며, Scale-out은 자원 수를 늘리는 방식이다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Auto%20Scale/ko/overview/"
+  },
+  {
+    "id": "ces-08",
+    "topic": "기초",
+    "question": "RPO가 나타내는 복구 목표는?",
+    "options": [
+      "허용 가능한 데이터 손실의 시간 범위",
+      "서비스 복구에 허용되는 목표 시간",
+      "최대 네트워크 처리량",
+      "인스턴스의 최대 개수"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "RPO는 어느 시점까지 데이터를 복구해야 하는지를 나타내고 RTO는 서비스 복구 목표 시간을 나타낸다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/overview/"
+  },
+  {
+    "id": "ces-09",
+    "topic": "계정·보안",
+    "question": "NHN Cloud 프로젝트를 구분해 운영하는 주된 목적은?",
+    "options": [
+      "업무별 서비스 자원과 운영 범위를 관리",
+      "모든 프로젝트에 관리자 권한 자동 부여",
+      "리전을 사용하지 않도록 설정",
+      "계정의 비밀번호를 공동 사용"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "프로젝트는 관련 서비스와 자원을 관리하는 단위다. 조직과 프로젝트를 선택해 리소스를 관리한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/create-organization/"
+  },
+  {
+    "id": "ces-10",
+    "topic": "계정·보안",
+    "question": "최소 권한 원칙에 맞는 조치 두 가지는?",
+    "options": [
+      "필요한 역할만 부여",
+      "임시 업무 종료 후 불필요한 권한 회수",
+      "모든 사용자에게 관리자 역할 부여",
+      "하나의 관리자 계정을 공유"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "최소 권한은 업무에 필요한 권한만 부여하고 필요하지 않게 된 권한을 제거하여 피해 범위를 줄인다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/console-role-guide/"
+  },
+  {
+    "id": "ces-11",
+    "topic": "계정·보안",
+    "question": "공개 저장소에 API 키가 노출되었을 때 가장 적절한 조치는?",
+    "options": [
+      "키를 비활성화 또는 폐기하고 교체 및 사용 이력 점검",
+      "키가 담긴 파일명만 변경",
+      "공개 저장소를 유지하고 키 재사용",
+      "다른 학생에게 노출 키 공유"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "노출된 자격 증명은 악용 가능성이 있으므로 교체하고 관련 접근 기록을 점검해야 한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/overview/"
+  },
+  {
+    "id": "ces-12",
+    "topic": "계정·보안",
+    "question": "2단계 로그인 인증의 주된 목적은?",
+    "options": [
+      "비밀번호 외 추가 인증으로 계정 보호",
+      "인스턴스 부팅 속도 증가",
+      "클라우드 리전 자동 변경",
+      "객체 파일 압축"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "추가 인증 단계는 비밀번호만 탈취된 경우에도 계정 보호를 강화한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/create-account/"
+  },
+  {
+    "id": "ces-13",
+    "topic": "계정·보안",
+    "question": "관리 콘솔에서 누가 자원을 변경했는지 조사할 때 적합한 서비스는?",
+    "options": [
+      "CloudTrail",
+      "NAS",
+      "Auto Scale",
+      "Block Storage"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CloudTrail은 지원되는 관리 이벤트의 추적에 활용한다. 성능 지표 수집과는 목적이 다르다.",
+    "source": "https://docs.nhncloud.com/ko/Governance%20%26%20Audit/CloudTrail/ko/console-guide/"
+  },
+  {
+    "id": "ces-14",
+    "topic": "계정·보안",
+    "question": "SSH 개인 키를 안전하게 관리하는 방법은?",
+    "options": [
+      "접속자만 사용할 수 있도록 보호하고 공유하지 않음",
+      "실습 결과 PDF에 키 첨부",
+      "공개 Git 저장소에 저장",
+      "다른 사용자에게 원본 키 전송"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "개인 키는 인증에 사용하는 비밀정보다. 공개키와 달리 다른 사람에게 제공하면 안 된다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance/ko/console-guide/"
+  },
+  {
+    "id": "ces-15",
+    "topic": "계정·보안",
+    "question": "인터넷에 노출된 서버의 보안 그룹 설정으로 적절한 두 가지는?",
+    "options": [
+      "서비스에 필요한 포트만 허용",
+      "관리 접속을 승인된 출발지로 제한",
+      "전체 포트를 모든 IP에 허용",
+      "사용하지 않는 관리 포트를 공개"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "인바운드 규칙은 필요한 서비스 포트와 출발지 범위로 제한해야 한다.",
+    "source": "https://docs.nhncloud.com/ko/Network/Security%20Groups/ko/overview/"
+  },
+  {
+    "id": "ces-16",
+    "topic": "Compute",
+    "question": "NHN Cloud Instance의 기능은?",
+    "options": [
+      "가상 서버 생성 및 운영",
+      "네트워크 공유 파일 시스템만 제공",
+      "DNS 레코드만 관리",
+      "관계형 데이터베이스 쿼리만 수행"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Instance는 운영체제를 실행할 수 있는 가상 컴퓨팅 자원을 제공한다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance/ko/console-guide/"
+  },
+  {
+    "id": "ces-17",
+    "topic": "Compute",
+    "question": "인스턴스 생성 시 이미지(Image)의 역할은?",
+    "options": [
+      "초기 운영체제 및 서버 환경의 기반 제공",
+      "패킷 전달 경로 선택",
+      "웹 요청의 분산",
+      "청구서 발급"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "이미지는 서버를 생성할 때 사용할 초기 운영체제와 환경을 제공한다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance/ko/console-guide/"
+  },
+  {
+    "id": "ces-18",
+    "topic": "Compute",
+    "question": "인스턴스 템플릿을 사용하는 대표적인 이점은?",
+    "options": [
+      "일관된 설정으로 인스턴스를 반복 생성",
+      "모든 서버의 접근 권한을 자동 공개",
+      "모든 디스크를 무료화",
+      "네트워크 정책을 제거"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "인스턴스 템플릿은 생성 설정을 재사용하여 반복 구성의 일관성을 높인다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance%20Template/ko/console-guide/"
+  },
+  {
+    "id": "ces-19",
+    "topic": "Compute",
+    "question": "공개키 기반 SSH 인증에 필요한 두 가지는?",
+    "options": [
+      "서버가 신뢰하는 공개키",
+      "해당 공개키와 짝을 이루는 개인 키",
+      "모든 사용자가 공유하는 관리자 비밀번호",
+      "Object Storage 공개 컨테이너"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "공개키 인증은 서버가 등록된 공개키에 대응하는 개인 키의 소유를 검증한다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance/ko/console-guide/"
+  },
+  {
+    "id": "ces-20",
+    "topic": "Compute",
+    "question": "동일 역할 웹 서버 수를 늘려 요청을 분산하는 확장 방식은?",
+    "options": [
+      "Scale-out",
+      "Scale-up",
+      "스냅숏",
+      "IP 주소 변환"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Scale-out은 자원 수를 늘리고 Scale-up은 기존 자원의 사양을 높인다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Auto%20Scale/ko/overview/"
+  },
+  {
+    "id": "ces-21",
+    "topic": "Compute",
+    "question": "Auto Scale 스케일링 그룹의 기능에 해당하는 두 가지는?",
+    "options": [
+      "부하 조건에 따른 인스턴스 추가 또는 감축",
+      "설정에 따른 장애 인스턴스 대체",
+      "모든 객체 데이터 자동 공개",
+      "관리자 비밀번호 공동 사용"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Auto Scale은 확장·감축 정책과 지원되는 자동 복구 정책을 활용할 수 있다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Auto%20Scale/ko/overview/"
+  },
+  {
+    "id": "ces-22",
+    "topic": "Compute",
+    "question": "CPU 사용량이 지속적으로 높을 때 우선 확인할 정보는?",
+    "options": [
+      "모니터링 지표와 실행 프로세스의 자원 사용량",
+      "프로젝트 표시 이름",
+      "사용자의 로그인 이메일 철자",
+      "스토리지 객체의 파일명"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "부하 원인을 분석한 뒤 사양 조정이나 확장 정책 변경을 검토한다.",
+    "source": "https://docs.nhncloud.com/ko/Monitoring/Cloud%20Monitoring/ko/overview/"
+  },
+  {
+    "id": "ces-23",
+    "topic": "Compute",
+    "question": "SSH 접속 실패를 분석하기 위한 확인 항목 두 가지는?",
+    "options": [
+      "서버 상태와 네트워크 경로",
+      "보안 그룹과 인증 키",
+      "청구서의 수신자 이름",
+      "객체 저장소의 파일 확장자"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "SSH는 서버 가동, 네트워크 연결, 포트 허용 및 올바른 인증 정보를 필요로 한다.",
+    "source": "https://docs.nhncloud.com/ko/Compute/Instance/ko/console-guide/"
+  },
+  {
+    "id": "ces-24",
+    "topic": "Network",
+    "question": "VPC의 역할은?",
+    "options": [
+      "논리적으로 분리된 가상 네트워크 구성",
+      "공유 파일 시스템의 디렉터리 제공",
+      "서버 CPU 사양 조절",
+      "DB 쿼리 처리"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "VPC는 클라우드 네트워크 환경을 구성하며 서브넷 등 네트워크 리소스의 기반이 된다.",
+    "source": "https://docs.nhncloud.com/ko/Network/VPC/ko/console-guide/"
+  },
+  {
+    "id": "ces-25",
+    "topic": "Network",
+    "question": "서브넷(Subnet)의 주요 목적은?",
+    "options": [
+      "네트워크의 IP 주소 범위를 구분하여 자원 배치",
+      "파일 확장자 변경",
+      "인증 비밀번호 생성",
+      "인스턴스 디스크 복구"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "서브넷은 VPC의 주소 공간을 구분하고 자원에 IP 주소를 부여하는 데 이용된다.",
+    "source": "https://docs.nhncloud.com/ko/Network/VPC/ko/console-guide/"
+  },
+  {
+    "id": "ces-26",
+    "topic": "Network",
+    "question": "라우팅 테이블이 결정하는 것은?",
+    "options": [
+      "목적지 네트워크에 대한 패킷 전달 경로",
+      "서버 계정의 암호 정책",
+      "디스크의 파일 시스템",
+      "HTTP 응답 본문"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "라우팅은 목적지 주소 범위에 따라 패킷이 전달될 경로를 정한다.",
+    "source": "https://docs.nhncloud.com/ko/Network/VPC/ko/console-guide/"
+  },
+  {
+    "id": "ces-27",
+    "topic": "Network",
+    "question": "Floating IP의 역할은?",
+    "options": [
+      "인스턴스 사설 주소에 공인 IP를 연결",
+      "블록 볼륨의 IOPS를 증가",
+      "SSH 개인 키 발급",
+      "객체의 저장 등급 변경"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Floating IP는 외부 통신에 사용할 공인 주소를 연결한다. 통신하려면 경로와 보안 규칙도 적절해야 한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/configure-security/"
+  },
+  {
+    "id": "ces-28",
+    "topic": "Network",
+    "question": "10.0.1.0/24와 겹치지 않는 CIDR은?",
+    "options": [
+      "10.0.2.0/24",
+      "10.0.1.128/25",
+      "10.0.1.0/25",
+      "10.0.0.0/16"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "10.0.1.0/24는 10.0.1.0~255 범위다. 10.0.2.0/24만 겹치지 않는다.",
+    "source": "https://docs.nhncloud.com/ko/Network/VPC/ko/console-guide/"
+  },
+  {
+    "id": "ces-29",
+    "topic": "Network",
+    "question": "외부 요청을 여러 정상 웹 서버로 분산하는 서비스는?",
+    "options": [
+      "Load Balancer",
+      "Block Storage",
+      "Key Pair",
+      "CloudTrail"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "로드 밸런서는 클라이언트 요청을 백엔드에 분산한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/optimze-performance/"
+  },
+  {
+    "id": "ces-30",
+    "topic": "Network",
+    "question": "로드 밸런서 Health Check의 목적은?",
+    "options": [
+      "정상적으로 요청을 처리할 백엔드 판별",
+      "백엔드의 모든 데이터 백업",
+      "관리자 인증 키 교체",
+      "DNS 도메인 자동 구매"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "상태 확인은 서비스에 요청을 전달하기 적절한 백엔드를 판별하는 데 사용된다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/optimze-performance/"
+  },
+  {
+    "id": "ces-31",
+    "topic": "Network",
+    "question": "DNS가 담당하는 주요 기능은?",
+    "options": [
+      "도메인 이름을 주소 등 관련 레코드로 해석",
+      "가상 서버 CPU 확장",
+      "스토리지 볼륨 연결",
+      "SSH 키 복구"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DNS는 도메인 이름과 IP 주소 등의 레코드 정보를 연결한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/overview/"
+  },
+  {
+    "id": "ces-32",
+    "topic": "Network",
+    "question": "NHN Cloud 보안 그룹의 Stateful 동작에 관한 설명으로 옳은 것은?",
+    "options": [
+      "허용된 연결의 응답 트래픽은 반대 방향 규칙이 없어도 허용될 수 있다.",
+      "모든 세션의 양방향 규칙을 반드시 개별 등록한다.",
+      "규칙과 관계없이 신규 외부 연결을 모두 허용한다.",
+      "보안 그룹은 디스크 암호화를 관리한다."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Stateful 보안 그룹은 허용된 연결의 상태를 추적한다. 신규 연결은 규칙에 따라 제어된다.",
+    "source": "https://docs.nhncloud.com/ko/Network/Security%20Groups/ko/overview/"
+  },
+  {
+    "id": "ces-33",
+    "topic": "Network",
+    "question": "NHN Cloud의 Network ACL과 보안 그룹을 함께 사용할 때 옳은 것은?",
+    "options": [
+      "ACL에서 허용해도 보안 그룹의 별도 접근 조건을 충족해야 한다.",
+      "ACL에서 허용하면 보안 그룹 규칙도 자동 추가된다.",
+      "보안 그룹이 허용하면 ACL은 항상 무시된다.",
+      "두 서비스는 파일 저장 권한만 제어한다."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ACL과 보안 그룹은 서로 다른 접근 제어 설정이다. NHN 가이드에 따르면 ACL 설정이 보안 그룹보다 먼저 적용된다.",
+    "source": "https://docs.nhncloud.com/ko/Network/Network%20ACL/ko/overview/"
+  },
+  {
+    "id": "ces-34",
+    "topic": "Network",
+    "question": "HTTPS 기본 포트와 SSH 기본 포트의 조합은?",
+    "options": [
+      "443 및 22",
+      "80 및 53",
+      "3306 및 443",
+      "22 및 80"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "HTTPS는 TCP 443, SSH는 TCP 22가 기본이다. 서비스 설정에 따라 변경할 수 있다.",
+    "source": "https://docs.nhncloud.com/ko/Network/Security%20Groups/ko/overview/"
+  },
+  {
+    "id": "ces-35",
+    "topic": "Network",
+    "question": "사설 주소를 사용하는 서버가 주소 변환을 통해 외부 통신하도록 하는 기능은?",
+    "options": [
+      "NAT",
+      "NAS",
+      "RDS",
+      "Image"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "NAT는 네트워크 주소 변환에 사용된다. 외부 통신에는 적절한 라우팅도 필요하다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/overview/"
+  },
+  {
+    "id": "ces-36",
+    "topic": "Storage",
+    "question": "Block Storage의 대표적인 사용 방법은?",
+    "options": [
+      "인스턴스에 디스크 형태로 연결",
+      "외부 IP 주소를 연결",
+      "DNS 질의를 처리",
+      "HTTP 요청을 분산"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "블록 스토리지는 인스턴스에 연결하는 디스크 자원으로 사용된다.",
+    "source": "https://docs.nhncloud.com/ko/Storage/Block%20Storage/ko/overview/"
+  },
+  {
+    "id": "ces-37",
+    "topic": "Storage",
+    "question": "Object Storage의 적합한 용도 두 가지는?",
+    "options": [
+      "이미지 및 파일형 원본 데이터 보관",
+      "백업 파일 및 로그 보관",
+      "인스턴스 CPU 레지스터 대체",
+      "실시간 네트워크 라우팅 제어"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "객체 스토리지는 파일형 데이터를 객체 단위로 관리한다. CPU와 라우팅 기능을 대체하지 않는다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/create-storage/"
+  },
+  {
+    "id": "ces-38",
+    "topic": "Storage",
+    "question": "여러 인스턴스에서 같은 파일 시스템을 네트워크로 공유할 때 적절한 서비스는?",
+    "options": [
+      "NAS",
+      "Floating IP",
+      "Security Groups",
+      "Auto Scale"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "NAS는 네트워크를 통해 공유 파일 스토리지를 제공한다.",
+    "source": "https://docs.nhncloud.com/ko/Storage/NAS/ko/overview/"
+  },
+  {
+    "id": "ces-39",
+    "topic": "Storage",
+    "question": "볼륨 스냅숏의 목적은?",
+    "options": [
+      "특정 시점의 볼륨 데이터를 복구 등에 활용",
+      "실시간 네트워크 경로 변경",
+      "서버 취약점 자동 수정",
+      "API 키 공개"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "스냅숏은 특정 시점의 데이터 상태를 보존한다. 애플리케이션 일관성은 별도로 고려한다.",
+    "source": "https://docs.nhncloud.com/ko/Storage/Block%20Storage/ko/overview/"
+  },
+  {
+    "id": "ces-40",
+    "topic": "Storage",
+    "question": "Object Storage 컨테이너를 안전하게 운영하는 방법은?",
+    "options": [
+      "업무에 필요한 접근 권한만 설정",
+      "모든 컨테이너 무조건 공개",
+      "관리자 키를 웹 페이지에 삽입",
+      "파일명을 숨기고 권한 설정 생략"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "객체와 컨테이너의 접근 범위는 업무에 필요한 수준으로 제한한다.",
+    "source": "https://docs.nhncloud.com/ko/Storage/Object%20Storage/ko/console-guide/"
+  },
+  {
+    "id": "ces-41",
+    "topic": "Storage",
+    "question": "공장 센서 원본 CSV를 파일 형태로 장기간 보관하기 적합한 서비스는?",
+    "options": [
+      "Object Storage",
+      "Floating IP",
+      "Network ACL",
+      "Load Balancer"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Object Storage는 파일형 원본 데이터를 보관하고 필요할 때 조회하는 용도에 적절하다.",
+    "source": "https://docs.nhncloud.com/ko/Storage/Object%20Storage/ko/console-guide/"
+  },
+  {
+    "id": "ces-42",
+    "topic": "Storage",
+    "question": "백업 운영에서 필요한 두 가지는?",
+    "options": [
+      "복구 절차의 정기 검증",
+      "원본 장애와 분리된 백업 보관 고려",
+      "백업 성공만 확인하고 복원 시험 생략",
+      "백업을 누구나 다운로드하도록 공개"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "백업의 목적은 복구다. 실제 복원 시험과 원본 장애에서 분리된 안전한 보관을 고려한다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-43",
+    "topic": "Database",
+    "question": "NHN Cloud RDS for MySQL의 기능은?",
+    "options": [
+      "MySQL 데이터베이스 관리형 서비스",
+      "공유 파일 시스템 전용",
+      "외부 접속 공인 IP 제공",
+      "인스턴스 이미지 빌드 전용"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "RDS for MySQL은 MySQL 데이터베이스 생성과 지원되는 운영 기능을 제공한다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-44",
+    "topic": "Database",
+    "question": "RDS for MySQL에서 제공되는 기능 두 가지는?",
+    "options": [
+      "자동 또는 수동 백업 및 복원",
+      "지원되는 고가용성 설정",
+      "고객 SQL의 논리 오류 완전 방지",
+      "모든 데이터의 무조건 공개"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "RDS는 백업·복원과 고가용성 기능을 지원하지만 고객의 데이터 처리 오류나 권한 설정 책임까지 없애지는 않는다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-45",
+    "topic": "Database",
+    "question": "고가용성 구성과 백업의 관계로 옳은 것은?",
+    "options": [
+      "고가용성은 장애 대응, 백업은 데이터 복구에 활용하며 함께 고려한다.",
+      "고가용성을 설정하면 백업은 항상 불필요하다.",
+      "백업은 서비스 요청을 실시간 분산한다.",
+      "두 기능은 모두 DB 인증을 제거한다."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "가용성 구성은 중단 위험을 줄이고 백업은 데이터 손실이나 잘못된 변경에 대응한다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-46",
+    "topic": "Database",
+    "question": "관계형 데이터베이스에 가장 적절한 사례는?",
+    "options": [
+      "주문과 고객 관계 및 트랜잭션 관리",
+      "인스턴스 부팅 이미지 제공",
+      "사설 주소의 공인 IP 연결",
+      "패킷 전달 경로 설정"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "관계형 DB는 테이블 관계와 SQL 및 트랜잭션을 활용하는 구조화된 데이터에 적합하다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-47",
+    "topic": "Database",
+    "question": "웹 서버에서 MySQL 연결이 실패했을 때 우선 확인할 두 가지는?",
+    "options": [
+      "DB 주소와 포트 및 네트워크 접근 규칙",
+      "DB 서비스 상태와 계정 인증",
+      "Object Storage 파일명 길이",
+      "프로젝트 화면의 색상"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "DB 연결에는 네트워크 도달 가능성, 포트, 서비스 상태, 인증이 모두 필요하다.",
+    "source": "https://docs.nhncloud.com/ko/Database/RDS%20for%20MySQL/ko/overview/"
+  },
+  {
+    "id": "ces-48",
+    "topic": "운영",
+    "question": "Cloud Monitoring의 대표적인 기능은?",
+    "options": [
+      "자원 지표 수집 및 상태 관찰",
+      "DB 모든 데이터 자동 삭제",
+      "SSH 개인 키 배포",
+      "외부 IP 주소 구매"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud Monitoring은 서버 등 자원의 시스템·서비스 지표를 수집하고 관찰하는 데 사용된다.",
+    "source": "https://docs.nhncloud.com/ko/Monitoring/Cloud%20Monitoring/ko/overview/"
+  },
+  {
+    "id": "ces-49",
+    "topic": "운영",
+    "question": "지표(Metric)와 로그(Log)의 차이로 옳은 것은?",
+    "options": [
+      "지표는 측정값의 추세, 로그는 이벤트와 상세 메시지를 확인하는 데 유용하다.",
+      "지표는 항상 사용자 비밀번호만 저장한다.",
+      "로그는 서비스 장애 조사에 활용할 수 없다.",
+      "지표와 로그는 반드시 같은 내용이다."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "지표는 수치 변화, 로그는 사건의 상세 내용을 이해하는 데 도움이 된다.",
+    "source": "https://docs.nhncloud.com/ko/Monitoring/Cloud%20Monitoring/ko/overview/"
+  },
+  {
+    "id": "ces-50",
+    "topic": "운영",
+    "question": "CloudTrail과 Cloud Monitoring의 올바른 용도 조합은?",
+    "options": [
+      "관리 작업 추적 / 성능 및 상태 지표 관찰",
+      "공유 파일 저장 / IP 주소 연결",
+      "성능 지표 관찰 / 물리 디스크 교체",
+      "DB 백업 / 인스턴스 이미지 생성"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CloudTrail은 지원되는 관리 이벤트를 추적하고 Cloud Monitoring은 자원 지표를 관찰한다.",
+    "source": "https://docs.nhncloud.com/ko/Governance%20%26%20Audit/CloudTrail/ko/console-guide/"
+  },
+  {
+    "id": "ces-51",
+    "topic": "운영",
+    "question": "장애 조사 시작 시 적절한 행동은?",
+    "options": [
+      "영향 범위와 발생 시각을 확인하고 지표 및 로그 조사",
+      "원인 확인 없이 전체 자원 삭제",
+      "모든 접근 권한 공개",
+      "백업부터 삭제"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "변경을 최소화하며 증거를 확보하고 영향 범위를 파악해야 원인을 좁힐 수 있다.",
+    "source": "https://docs.nhncloud.com/ko/Monitoring/Cloud%20Monitoring/ko/overview/"
+  },
+  {
+    "id": "ces-52",
+    "topic": "비용",
+    "question": "실습 종료 후 비용 절감을 위해 적절한 두 가지는?",
+    "options": [
+      "불필요한 자원 파악 및 정리",
+      "별도 과금 자원과 잔여 사용량 확인",
+      "모든 서비스를 실행 상태로 유지",
+      "로그아웃하면 모든 자원 과금이 종료된다고 가정"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "로그아웃은 자원 삭제가 아니다. 남은 인스턴스·디스크·IP 등 서비스별 이용 조건을 확인한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/user-guide/"
+  },
+  {
+    "id": "ces-53",
+    "topic": "비용",
+    "question": "인스턴스 중지 후 비용을 확인해야 하는 이유는?",
+    "options": [
+      "스토리지나 IP 등 별도 자원에 비용이 발생할 수 있음",
+      "모든 서비스가 항상 무료이기 때문",
+      "서버 이름이 자동 변경되기 때문",
+      "관리자 비밀번호가 초기화되기 때문"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "인스턴스 상태와 다른 자원의 과금 조건은 별개일 수 있다. 최신 요금 기준을 확인한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/user-guide/"
+  },
+  {
+    "id": "ces-54",
+    "topic": "비용",
+    "question": "크레딧 사용 시 확인할 항목 두 가지는?",
+    "options": [
+      "유효기간과 사용 가능 대상",
+      "잔액과 실제 적용 내역",
+      "계정 비밀번호의 길이",
+      "서버 운영체제 배경화면"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "크레딧의 적용 조건과 잔액을 확인해 예상 비용과 실제 청구 내역을 관리한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/user-guide/"
+  },
+  {
+    "id": "ces-55",
+    "topic": "비용",
+    "question": "예상 클라우드 비용 산정에 필요한 정보는?",
+    "options": [
+      "서비스 종류, 사양, 사용량, 이용 기간 및 요금",
+      "서버 표시 이름과 색상",
+      "학생 학번과 퀴즈 점수",
+      "프로젝트의 설명 글자 수"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "제품별 과금 단위와 예상 사용량에 따라 비용을 산정한다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/user-guide/"
+  },
+  {
+    "id": "ces-56",
+    "topic": "활용",
+    "question": "인터넷 사용자가 웹 서버를 통해 사설 DB를 조회할 때 적절한 두 가지는?",
+    "options": [
+      "웹 서버의 서비스 포트만 필요한 외부 범위에 허용",
+      "DB는 필요한 웹 서버 출발지에서만 접근 허용",
+      "DB 포트를 모든 인터넷 사용자에게 공개",
+      "DB 인증정보를 HTML에 포함"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "웹 계층과 DB 계층을 구분하여 각 계층에 필요한 연결만 허용한다.",
+    "source": "https://docs.nhncloud.com/ko/Network/Security%20Groups/ko/overview/"
+  },
+  {
+    "id": "ces-57",
+    "topic": "활용",
+    "question": "인스턴스 내부 웹 페이지는 정상인데 외부 접속이 실패한다. 우선 확인할 것은?",
+    "options": [
+      "공인 IP 연결, 외부 경로, 보안 그룹 및 웹 서비스 리스닝 주소",
+      "DB 테이블 이름만",
+      "객체 파일의 확장자만",
+      "관리 계정의 표시 이름만"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "내부 서비스 정상 여부를 확인했다면 외부 접속 경로 및 포트 허용 여부를 점검한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/configure-security/"
+  },
+  {
+    "id": "ces-58",
+    "topic": "활용",
+    "question": "웹 요청 증가에 따라 서버 수를 조정하고 요청을 분산하는 조합은?",
+    "options": [
+      "Auto Scale과 Load Balancer",
+      "NAS와 Key Pair",
+      "Block Storage와 CloudTrail",
+      "Floating IP와 RDS 백업만"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Auto Scale은 서버 수 조절, Load Balancer는 요청 분산에 사용한다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/optimze-performance/"
+  },
+  {
+    "id": "ces-59",
+    "topic": "활용",
+    "question": "디지털트윈 센서 원본과 통계 조회용 구조화 데이터의 저장 조합으로 적절한 것은?",
+    "options": [
+      "원본 파일은 Object Storage, 구조화 데이터는 RDS 등 DB",
+      "원본을 Floating IP, 통계를 보안 그룹에 저장",
+      "모든 데이터를 웹 서버 임시 파일에만 저장",
+      "모든 데이터를 라우팅 테이블에 저장"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "파일형 원본과 구조화된 조회 데이터를 분리하면 보관·재처리·조회에 유리하다.",
+    "source": "https://docs.nhncloud.com/ko/quickstarts/ko/create-storage/"
+  },
+  {
+    "id": "ces-60",
+    "topic": "활용",
+    "question": "프로젝트에서 특정 서비스를 활성화하기 전에 확인할 두 가지는?",
+    "options": [
+      "선택한 리전에서 서비스 지원 여부",
+      "필요한 프로젝트 역할과 이용 조건",
+      "모든 학생의 계정 비밀번호",
+      "다른 프로젝트의 비공개 인증 키"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "서비스 제공 범위는 리전별로 다를 수 있고 접근에는 적절한 역할 및 이용 조건이 필요하다.",
+    "source": "https://docs.nhncloud.com/ko/nhncloud/ko/region-guide/"
+  }
+]

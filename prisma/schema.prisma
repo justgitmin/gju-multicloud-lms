@@ -48,6 +48,7 @@ model Enrollment {
  submissions Submission[]
  attempts QuizAttempt[]
  quizDecisions QuizDecision[]
+ cesPracticeAnswers CesPracticeAnswer[]
  labAccess LabAccess?
  @@unique([userId,courseId])
 }
@@ -224,4 +225,18 @@ model QuizDecision {
  enrollment Enrollment @relation(fields:[enrollmentId],references:[id],onDelete:Restrict)
  quiz Quiz @relation(fields:[quizId],references:[id],onDelete:Restrict)
  @@index([enrollmentId,quizId,version,id])
+}
+
+model CesPracticeAnswer {
+ id Int @id @default(autoincrement())
+ enrollmentId String
+ version Int
+ attemptId String
+ questionId String
+ selected Json
+ correct Boolean
+ answeredAt DateTime @default(now())
+ enrollment Enrollment @relation(fields:[enrollmentId],references:[id],onDelete:Cascade)
+ @@unique([enrollmentId,version,attemptId,questionId])
+ @@index([enrollmentId,answeredAt])
 }

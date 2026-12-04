@@ -129,6 +129,18 @@ try{
  const twinSubmission=await prisma.submission.findFirst({where:{labId:twinLab,enrollment:{userId:digital.id}},include:{file:true}});
  check(response.status===303&&twinSubmission?.file?.name.endsWith('.pdf'),'Digital twin PDF upload succeeds');
  response=await fetch(base+'/api/submission-files/'+twinSubmission.id,{headers:{cookie:adminCookie}});check(response.ok,'Admin can download digital twin PDF');
+ const cesPath=twinPath+'/ces';
+ check((await fetch(base+cesPath,{headers:{cookie:studentCookie},redirect:'manual'})).status===307,'Unassigned student cannot view CES practice');
+ const cesPage=await (await fetch(base+cesPath,{headers:{cookie:digitalCookie}})).text();check(cesPage.includes('60문항')&&cesPage.includes('자유 학습'),'Digital twin practice page available');
+ const cesAttempt='12345678-1234-1234-1234-123456789012';
+ const answer=(cookie,selected,origin=base)=>fetch(base+'/api/ces-practice',{method:'POST',headers:{cookie,origin,'Content-Type':'application/json'},body:JSON.stringify({attemptId:cesAttempt,questionId:'ces-01',selected})});
+ check((await answer(studentCookie,[0])).status===403,'Unassigned student cannot submit CES');
+ check((await answer(digitalCookie,[0],'https://other.invalid')).status===403,'Cross-origin CES denied');
+ check((await answer(digitalCookie,[])).status===400,'Invalid CES answer count denied');
+ response=await answer(digitalCookie,[0]);let graded=await response.json();check(response.ok&&graded.correct&&graded.explanation,'CES correct answer saved and explained');
+ response=await answer(digitalCookie,[1]);graded=await response.json();check(response.ok&&graded.correct&&await prisma.cesPracticeAnswer.count()===1,'Repeated same question preserves first real answer');
+ response=await fetch(base+cesPath,{headers:{cookie:adminCookie}});check(response.ok&&(await response.text()).includes('학생별 실제 문제풀이 기록'),'CES admin sees practice records');
+
 
 
  // Actual authentication events are recorded independently of video or quiz activity.
