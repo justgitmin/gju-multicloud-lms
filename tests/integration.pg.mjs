@@ -7,7 +7,7 @@ let app;const prisma=new PrismaClient({datasources:{db:{url:env.DATABASE_URL}}})
 async function run(args,extra={}){return new Promise((resolve,reject)=>{const c=spawn(process.execPath,args,{cwd:root,env:{...env,...extra},stdio:['ignore','pipe','pipe']});let text='';c.stdout.on('data',d=>text+=d);c.stderr.on('data',d=>text+=d);c.on('exit',code=>code===0?resolve(text):reject(new Error(text.slice(-1500))));});}
 const report=[];function check(condition,label){if(!condition)throw new Error(label);report.push(label);console.log('PASS '+label);}
 try{
- check(await prisma.user.count()===0&&(await prisma.course.findMany()).every(c=>c.id==='gju-cloud-native-2026'),'Dedicated test database is empty except migrated cloud-native course');
+ check(await prisma.user.count()===0&&(await prisma.course.findMany()).every(c=>['gju-cloud-native-2026','gju-digital-twin-2026'].includes(c.id)),'Dedicated test database is empty except migrated assignment courses');
  const artifact=await prisma.lab.findUniqueOrThrow({where:{id:'gju-cloud-native-2026-artifact'},include:{course:true}});check(artifact.course.title==='클라우드네이티브아키텍처(고급)'&&artifact.instructions.includes('PDF 1개'),'Migration publishes cloud-native assignment notice');
  await prisma.$disconnect();
  const adminPassword=randomBytes(18).toString('hex');const studentPassword=randomBytes(18).toString('hex');
@@ -120,6 +120,16 @@ try{
  check(response.status===303&&cloudSubmission?.file?.name.endsWith('.pdf')&&cloudSubmission.status==='PENDING','PDF upload succeeds without redundant text');
  response=await fetch(base+'/api/submission-files/'+cloudSubmission.id,{headers:{cookie:adminCookie}});check(response.ok,'Admin can download submitted PDF');
  response=await fetch(base+'/api/submission-files/'+cloudSubmission.id,{headers:{cookie:studentCookie}});check(response.status===404,'Other student cannot download submitted PDF');
+ const twinPath='/course/gju-digital-twin-2026',twinLab='gju-digital-twin-2026-artifact';
+ const twinPage=await (await fetch(base+twinPath,{headers:{cookie:digitalCookie}})).text();
+ check(twinPage.includes('디지털트윈_인프라실습_학번_이름.pdf')&&twinPage.includes('accept=".pdf,application/pdf"'),'Digital twin shows its own PDF-only assignment');
+ response=await action(twinPath,{labId:twinLab,content:'',attachment:new File(['zip'],'report.zip',{type:'application/zip'})},digitalCookie);
+ check(response.headers.get('location')?.includes('error='),'Digital twin rejects ZIP');
+ response=await action(twinPath,{labId:twinLab,content:'',attachment:new File(['%PDF-1.4\n%%EOF'],'디지털트윈_인프라실습_TEST_학생.pdf',{type:'application/pdf'})},digitalCookie);
+ const twinSubmission=await prisma.submission.findFirst({where:{labId:twinLab,enrollment:{userId:digital.id}},include:{file:true}});
+ check(response.status===303&&twinSubmission?.file?.name.endsWith('.pdf'),'Digital twin PDF upload succeeds');
+ response=await fetch(base+'/api/submission-files/'+twinSubmission.id,{headers:{cookie:adminCookie}});check(response.ok,'Admin can download digital twin PDF');
+
 
  // Actual authentication events are recorded independently of video or quiz activity.
  const loginRows=await prisma.$queryRaw`SELECT kind FROM "LmsAccessEvidence" WHERE "userId"=${student.id} AND kind='LOGIN'`;

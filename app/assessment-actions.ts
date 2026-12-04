@@ -5,13 +5,13 @@ import {db} from '../lib/db';
 import {requireAdmin,requireUser,allowAttempt} from '../lib/auth';
 import {quizProgress} from '../lib/quiz-progress.mjs';
 import {grade,safeUrl} from '../lib/assessment.mjs';
-import {fileExtensions,maxSubmissionBytes,submissionCourses,isCloudNativePdf,hasPdfHeader} from '../lib/submission-courses';
+import {fileExtensions,maxSubmissionBytes,submissionCourses,isPdfOnlyArtifact,hasPdfHeader} from '../lib/submission-courses';
 const text=(form:FormData,key:string)=>typeof form.get(key)==='string'?String(form.get(key)):'';
 function fail(courseId:string,message:string):never{redirect(`/course/${encodeURIComponent(courseId)}?error=${encodeURIComponent(message)}`);}
 async function approvedEnrollment(courseId:string){const user=await requireUser();const enrollment=await db.enrollment.findUnique({where:{userId_courseId:{userId:user.id,courseId}},include:{course:{select:{published:true}}}});if(!enrollment||enrollment.status!=='APPROVED'||!enrollment.course.published)redirect('/classroom');return enrollment;}
 export async function submitLab(form:FormData){
  const lab=await db.lab.findUnique({where:{id:text(form,'labId')}});if(!lab)redirect('/classroom');const enrollment=await approvedEnrollment(lab.courseId);
- const pdfOnly=isCloudNativePdf(lab.courseId,lab.id);
+ const pdfOnly=isPdfOnlyArtifact(lab.courseId,lab.id);
  const entered=text(form,'content').trim();
  if(entered.length>15000||(!pdfOnly&&entered.length<30))fail(lab.courseId,pdfOnly?'추가 설명은 15,000자 이하로 작성하세요.':'실습 설명은 30~15,000자로 작성하세요.');
  const content=entered||(pdfOnly?'PDF 산출물 첨부 제출 (별도 설명 없음)':'');
