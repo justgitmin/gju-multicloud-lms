@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';import {spawn} from 'node:child_process';import {createRequire} from 'node:module';import {randomBytes} from 'node:crypto';
 const root=process.cwd();if(process.env.LMS_INTEGRATION_TEST!=='true'||!process.env.DATABASE_URL)throw new Error('Use only a dedicated empty test database with LMS_INTEGRATION_TEST=true');
 const require=createRequire(root+'/package.json');const {PrismaClient}=require('@prisma/client');
-const env={...process.env,DATABASE_URL:process.env.DATABASE_URL,ENABLE_REGISTRATION:'true',NEXT_TELEMETRY_DISABLED:'1'};
+const env={...process.env,APP_ORIGIN:'http://127.0.0.1:3300',DATABASE_URL:process.env.DATABASE_URL,ENABLE_REGISTRATION:'true',NEXT_TELEMETRY_DISABLED:'1'};
 await fs.mkdir(root+'/test-results/media',{recursive:true});await fs.writeFile(root+'/test-results/media/transport-fixture.mp4',Buffer.alloc(1024,1));env.MEDIA_ROOT=root+'/test-results/media';env.MEDIA_BACKEND='local';
 let app;const prisma=new PrismaClient({datasources:{db:{url:env.DATABASE_URL}}});
 async function run(args,extra={}){return new Promise((resolve,reject)=>{const c=spawn(process.execPath,args,{cwd:root,env:{...env,...extra},stdio:['ignore','pipe','pipe']});let text='';c.stdout.on('data',d=>text+=d);c.stderr.on('data',d=>text+=d);c.on('exit',code=>code===0?resolve(text):reject(new Error(text.slice(-1500))));});}
@@ -103,6 +103,8 @@ try{
  await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'REJECTED'}});
  response=await fetch(base+'/admin/learning?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});filtered=await response.text();check(response.ok&&!filtered.includes('DT_ONLY_REVIEW_CONTENT')&&!filtered.includes('디지털트윈 신규 학생')&&await prisma.submission.count({where:{labId:digitalLab.id}})===1,'Revoked enrollment hidden while submission retained');
  response=await fetch(base+'/api/admin/results?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});check(response.ok&&!(await response.text()).includes('디지털트윈 신규 학생'),'Revoked enrollment excluded from CSV');
+ response=await fetch(base+'/api/admin/submissions?course=gju-digital-twin-2026',{headers:{cookie:adminCookie}});
+ check(response.ok&&!Buffer.from(await response.arrayBuffer()).includes('DT_ONLY_REVIEW_CONTENT'),'Revoked students excluded from ZIP');
  await prisma.enrollment.update({where:{id:digitalEnrollments[0].id},data:{status:'APPROVED'}});
  response=await fetch(base+'/api/admin/results?course=not-a-course',{headers:{cookie:adminCookie}});check(response.status===404,'Invalid course filter fails closed');
  const cloudPath='/course/gju-cloud-native-2026';
@@ -129,6 +131,16 @@ try{
  const twinSubmission=await prisma.submission.findFirst({where:{labId:twinLab,enrollment:{userId:digital.id}},include:{file:true}});
  check(response.status===303&&twinSubmission?.file?.name.endsWith('.pdf'),'Digital twin PDF upload succeeds');
  response=await fetch(base+'/api/submission-files/'+twinSubmission.id,{headers:{cookie:adminCookie}});check(response.ok,'Admin can download digital twin PDF');
+ const exportPath=base+'/api/admin/submissions';
+ const archive=(query,cookie=adminCookie)=>fetch(exportPath+query,{headers:{cookie}});
+ const selectedCourse='?course=gju-cloud-native-2026';
+ check((await archive(selectedCourse,studentCookie)).status===403,'Students cannot download course archives');
+ check((await archive('')).status===400&&(await archive(selectedCourse+'&course=other')).status===400,'A single explicit course is required');
+ check((await archive('?course=not-a-course')).status===404,'Unknown ZIP course rejected');
+ response=await archive(selectedCourse);
+ check(response.ok&&response.headers.get('content-type')==='application/zip'&&response.headers.get('cache-control').includes('no-store'),'Private ZIP returned to administrator');
+ const zipData=Buffer.from(await response.arrayBuffer());
+ check(zipData.readUInt32LE(zipData.length-22)===0x06054b50&&zipData.includes(cloudSubmission.file.name)&&zipData.includes(cloudSubmission.file.data)&&!zipData.includes(twinSubmission.file.name)&&!zipData.includes('DT_ONLY_REVIEW_CONTENT'),'ZIP contains only selected course files for a multi-course student');
  const cesPath=twinPath+'/ces';
  check((await fetch(base+cesPath,{headers:{cookie:studentCookie},redirect:'manual'})).status===307,'Unassigned student cannot view CES practice');
  const cesPage=await (await fetch(base+cesPath,{headers:{cookie:digitalCookie}})).text();check(cesPage.includes('60문항')&&cesPage.includes('자유 학습'),'Digital twin practice page available');
